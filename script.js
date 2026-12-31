@@ -7,6 +7,10 @@ const startGameModal=document.querySelector(".start-game");
 const gameOverModal=document.querySelector(".game-over");
 const restartBtn=document.querySelector(".btn-restart");
 
+const highScoreElement=document.querySelector("#high-score");
+const scoreElement=document.querySelector("#score");
+const timeElement=document.querySelector("#time");
+
 const cols = Math.floor(board.clientWidth/blockWidth);
 const rows = Math.floor(board.clientHeight/blockHeight);
 
@@ -15,7 +19,13 @@ let snake=[{x:1,y:3}];
 
 let dir="down";
 let intervalId=null;
+let timeIntervalId=null;
 let food ={x:Math.floor(Math.random()*rows),y:Math.floor(Math.random()*cols)};
+
+let highScore=localStorage.getItem("highScore") || 0
+let score=0
+let time=`00-00`
+highScoreElement.innerText=highScore;
 
 for(let row=0;row<rows;row++){
     for(let col=0;col<cols;col++){
@@ -69,6 +79,15 @@ function render(){
         blocks[`${food.x}-${food.y}`].classList.add("food");
         snake.unshift(head);
 
+        score+=10;
+        scoreElement.innerText=score;
+
+        if(score>highScore){
+            highScore=score;
+            localStorage.setItem("highScore",highScore.toString());
+            highScoreElement.innerText = highScore;
+        }
+
     }
 }
 
@@ -94,15 +113,35 @@ startBtn.addEventListener('click',()=>{
     intervalId=setInterval(()=>{
         render();
     },300)
+    timeIntervalId=setInterval(()=>{
+        let [min,sec]=time.split("-").map(Number);
+        if(sec==59){
+            min+=1;
+            sec=0;
+        } else {
+            sec+=1;
+        }
+
+        time=`${min}-${sec}`;
+        timeElement.innerText=time;
+},1000)
 })
 
 function restartGame(){
+    clearInterval(intervalId);
+    clearInterval(timeIntervalId);
     modal.style.display="none";
     dir="down";
     blocks[`${food.x}-${food.y}`].classList.remove("food");
     snake.forEach(segment=>{
         blocks[`${segment.x}-${segment.y}`].classList.remove('fill');
     })
+    score=0;
+    time=`00-00`;
+
+    scoreElement.innerText=score;
+    timeElement.innerText=time;
+    highScoreElement.innerText=highScore;
 
     snake=[{x:1,y:3}];
     food ={x:Math.floor(Math.random()*rows),y:Math.floor(Math.random()*cols)};
@@ -112,6 +151,4 @@ function restartGame(){
 
 }
 
-restartBtn.addEventListener('click',restartGame);
-
-
+restartBtn.addEventListener('click',restartGame)
